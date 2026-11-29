@@ -34,29 +34,8 @@ local _getterOfBtnParentAsProvidedByAddon
 
 local AddonsSupported = ThirdPartyAddonSupport.addonsSupported
 
--- will create a ThirdPartyAddonSupport.Masque.addBtn(btnFrame)
 function AddonsSupported:Masque()
-    local Masque = LibStub and LibStub("Masque", true)
-    if not Masque then return end
-
-    local germs = Masque:Group(ADDON_NAME, "on Action Bars")
-    local bofms = Masque:Group(ADDON_NAME, "on Flyouts")
-    ---@class Masque
-    ---@field registerGerm function
-    ---@field registerBofm function
-    ThirdPartyAddonSupport.Masque = {
-        registerGerm = function(btnFrame)
-            zebug.info:owner(btnFrame):print("Masque:registerGerm")
-            germs:AddButton(btnFrame)
-        end,
-        registerBofm = function(btnFrame)
-            zebug.trace:owner(btnFrame):print("Masque:registerBofm")
-            bofms:AddButton(btnFrame)
-        end,
-    }
-
-    -- in case Masque loaded after UFO, then we have not applied any masques to any frames.  Do so now.
-    GermCommander:doAllMasque()
+    doSupportMasque()
 end
 
 function AddonsSupported:ElvUI()
@@ -86,11 +65,6 @@ end
 -------------------------------------------------------------------------------
 -- Methods / Functions
 -------------------------------------------------------------------------------
-
-function doSupportActionBarAddon(parentGetterFunc)
-    ThirdPartyAddonSupport.isAnyActionBarAddonActive = true
-    _getterOfBtnParentAsProvidedByAddon = parentGetterFunc
-end
 
 function ThirdPartyAddonSupport:detectSupportedAddons()
     local callbacks
@@ -132,6 +106,11 @@ end
 -------------------------------------------------------------------------------
 -- bridge code for Action Bar Addons
 -------------------------------------------------------------------------------
+
+function doSupportActionBarAddon(parentGetterFunc)
+    ThirdPartyAddonSupport.isAnyActionBarAddonActive = true
+    _getterOfBtnParentAsProvidedByAddon = parentGetterFunc
+end
 
 ------@param babb BlizActionBarButton
 function getParentForBartender4(babb)
@@ -230,4 +209,35 @@ function getParentForDominos(babb)
         end
     end
     return parent
+end
+
+-------------------------------------------------------------------------------
+-- Masque
+-------------------------------------------------------------------------------
+
+-- will create hooks:
+-- ThirdPartyAddonSupport.Masque.registerGerm(germFrame)
+-- ThirdPartyAddonSupport.Masque.registerBofm(btnFrame)
+function doSupportMasque()
+    local Masque = LibStub and LibStub("Masque", true)
+    if not Masque then return end
+
+    local germs = Masque:Group(ADDON_NAME, "on Action Bars")
+    local bofms = Masque:Group(ADDON_NAME, "on Flyouts")
+    ---@class Masque
+    ---@field registerGerm function
+    ---@field registerBofm function
+    ThirdPartyAddonSupport.Masque = {
+        registerGerm = function(btnFrame)
+            zebug.info:owner(btnFrame):print("Masque:registerGerm")
+            germs:AddButton(btnFrame)
+        end,
+        registerBofm = function(btnFrame)
+            zebug.trace:owner(btnFrame):print("Masque:registerBofm")
+            bofms:AddButton(btnFrame)
+        end,
+    }
+
+    -- in case Masque loaded after UFO, then we have not applied any masques to any frames.  Do so now.
+    GermCommander:doAllMasque()
 end
