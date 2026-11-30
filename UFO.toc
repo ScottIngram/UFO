@@ -1,8 +1,8 @@
 ## Title: UFO - Universal FlyOuts
 ## Author: Scott Ingram
-## Version: 1215.4
+## Version: 1217.0
 ## X-Config-Version: 3
-## Interface: 120105
+## Interface: 120107
 ## AddonCompartmentFunc: GLOBAL_UFO_BlizCompartment_OnClick
 ## AddonCompartmentFuncOnEnter: GLOBAL_UFO_BlizCompartment_OnEnter
 ## AddonCompartmentFuncOnLeave: GLOBAL_UFO_BlizCompartment_OnLeave
