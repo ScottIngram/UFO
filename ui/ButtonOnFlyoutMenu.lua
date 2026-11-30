@@ -244,10 +244,9 @@ function ButtonOnFlyoutMenu:onReceiveDragAddIt(event)
         flyoutDef:insertButton(btnIndex+1, twin)
     end
 
-    Cursor:clear(event)
     GermCommander:notifyOfChangeToFlyoutDef(flyoutId, event)
+    Cursor:clear(event)
     flyoutMenu.displaceBtnsHere = nil
-    --flyoutMenu:updateForCatalog(flyoutId, event)
     flyoutMenu:redraw(event)
     Ufo.pickedUpBtn = nil
 end

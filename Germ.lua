@@ -196,7 +196,7 @@ end
 
 
 function Germ:notifyOfChangeToFlyoutDef(event)
-    self:closeFlyout() -- in case the number of buttons changed?
+    self:getFlyoutDef():invalidateCache()
     self:applyConfigFromFlyoutDef(event)
 end
 
@@ -204,7 +204,7 @@ function Germ:applyConfigFromFlyoutDef(event)
     self:doIcon(event)
     self:applyConfigForShowLabel(event)
     self:updateClickerForPrimaryButton(event)
-    self:closeFlyout() -- in case the buttons' number/ordering changes
+    self:doMyKeybindings(event)
     self.flyoutMenu:applyConfigForGerm(self, event)
 end
 
@@ -286,6 +286,7 @@ function Germ:getIcon()
     return usableFlyout:getIcon(self.primeBtnIndex) or flyoutDef.fallbackIcon or DEFAULT_ICON
 end
 
+-- relies on the flyoutDef so that should be finalized before calling this
 function Germ:doIcon(event)
     local flyoutDef = self:getFlyoutDef()
     if flyoutDef.icon then
@@ -364,11 +365,10 @@ function Germ:changeFlyoutIdAndEnable(flyoutId, event)
     -- seems like if the new flyoutId is the same as a the old one, then, I could skip a lot (all?) of this...
     -- but I vaguely remember that I tried that and something went wrong... but I can't remember why.
     self.flyoutId = flyoutId
-    self:showLabel()
-
-    self:closeFlyout()
-    self:doIcon(event)
+    self:getFlyoutDef()
     self.flyoutMenu:applyConfigForGerm(self, event)
+    self:showLabel()
+    self:doIcon(event)
     self:registerForBlizUiActions(event)
     self:clearKeybinding()
     self:doMyKeybindings(event)
@@ -484,7 +484,7 @@ function Germ:invalidateFlyoutCache()
     self:getFlyoutDef():invalidateCache()
 end
 
-function Germ:refreshFlyoutDefAndApply(event)
+function Germ:notifyThatFlyoutUsabilityHasChanged(event)
     zebug.info:event(event):owner(self):print("re-configuring...") -- name("refreshFlyoutDefAndApply"):
     self:getFlyoutDef():invalidateCacheOfUsableFlyoutDefOnly(event)
     self:applyConfigFromFlyoutDef(event) -- exclude clickers?
@@ -925,7 +925,7 @@ function Germ:initializeSecEnv(event)
         doDebug    = UFO_DUM_DUM:GetAttribute("DO_DEBUG") or false
     ]=])
 
-    SecEnv:installSecEnvScriptFor_OpenMyFlyout(self)
+    SecEnv:installSecEnvScriptFor_OpenAndKeybindMyFlyout(self)
     self:installSecEnvScriptFor_ON_CLICK()
 end
 
@@ -1031,7 +1031,7 @@ end
 function GermClickBehaviorAssignmentFunction:OPEN(mouseClick, event)
     zebug.info:event(event):owner(self):name("HandlerMakers:OpenFlyout"):print("mouseClick",mouseClick)
     self:removeSecEnvMouseClickBehaviorVia_ON_CLICK(mouseClick, event)
-    self:assignSecEnvMouseClickBehaviorVia_Attribute(mouseClick, SecEnv.OPENER_SCRIPT_REF_NAME, event)
+    self:assignSecEnvMouseClickBehaviorVia_Attribute(mouseClick, SecEnv.OPENER_SCRIPT_FOR_GERM_REF_NAME, event)
 end
 
 ---@param mouseClick MouseClick

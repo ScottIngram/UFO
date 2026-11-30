@@ -129,7 +129,7 @@ end
 function EventHandlers:SPELLS_CHANGED(eventName, n)
     if not Ufo.hasShitCalmedTheFuckDown then return end
     zebug.info:mCircle():name("handler"):newEvent(Ufo, eventName, n):run(function(event)
-        GermCommander:notifyAllGermsWithSpells(event)
+        GermCommander:notifyAllGermsWithSpellsThatKnownSpellsChanged(event)
     end)
 end
 
@@ -177,7 +177,7 @@ function EventHandlers:UNIT_INVENTORY_CHANGED(eName, n, id)
     -- only care about events that affect the player
     zebug.info:mDiamond():name("handler"):newEvent(Ufo, eName, n):run(function(event)
         if id == "player" then
-            GermCommander:notifyAllGermsWithItems(event)
+            GermCommander:notifyAllGermsWithItemsThatInventoryChanged(event)
         else
             zebug.info:mDiamond():name("handler"):print("ignoring not player id", id)
         end

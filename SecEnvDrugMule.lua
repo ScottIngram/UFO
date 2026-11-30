@@ -20,21 +20,19 @@ local zebug = Zebug:new(Z_VOLUME_GLOBAL_OVERRIDE or Zebug.TRACE)
 -------------------------------------------------------------------------------
 
 ---@class SecEnv
----@field FLYOUT_OPENER_AND_LAYOUT_SCRIPT_NAME string keyname for the sec-env attribute that will hold the script that formats the flyout
+---@field FLYOUT_OPENER_AND_KEYBIND_SCRIPT_NAME string keyname for the sec-env attribute that will hold the script that formats the flyout
 ---@field FLYOUT_LAYOUT_SCRIPT_NAME string keyname for the sec-env attribute that will hold the script that formats the flyout
----@field OPENER_SCRIPT_REF_NAME string keyname for the sec-env attribute that will hold the script that refers from germ/catalogEntry frame to the flyout frame's script that performs layout & open
----@field OPENER_SCRIPT string code/script. will be initialized on-demand
+---@field OPENER_SCRIPT_FOR_GERM_REF_NAME string keyname for the sec-env attribute that will hold the script that refers from germ/catalogEntry frame to the flyout frame's script that performs layout & open
+---@field OPENER_AND_KEYBIND_SCRIPT string code/script. will be initialized on-demand
 ---@field LAYOUT_SCRIPT_REF_NAME string keyname for the sec-env attribute that will hold the script that refers from germ/catalogEntry frame to the flyout frame's script that performs layout & open
 ---@field LAYOUT_SCRIPT string code/script. will be initialized on-demand
----@field FLYOUT_KEY_BINDING_SCRIPT_NAME string keyname for the sec-env attribute that will hold the script that binds keys to buttons on the flyout
 ---@field FLYOUT_KEY_BINDING_SCRIPT string code/script. will be initialized on-demand
 ---@field ON_CLICK_SCRIPT_NAME_PREFIX_FOR___ARBITRARY_BEHAVIOR string keyname for the sec-env attribute that will hold the
 ---@field ON_CLICK_RND_ETC_PICK_BTN_SCRIPT string code/script. will be initialized on-demand
 SecEnv = {
-    FLYOUT_OPENER_AND_LAYOUT_SCRIPT_NAME = "SEC_ENV_FLYOUT_OPENER_AND_LAYOUT_SCRIPT_NAME",
+    FLYOUT_OPENER_AND_KEYBIND_SCRIPT_NAME = "SEC_ENV_FLYOUT_OPENER_AND_KEYBIND_SCRIPT_NAME",
     FLYOUT_LAYOUT_SCRIPT_NAME = "SEC_ENV_FLYOUT_LAYOUT_SCRIPT_NAME",
-    FLYOUT_KEY_BINDING_SCRIPT_NAME = "SEC_ENV_FLYOUT_KEY_BINDING_SCRIPT_NAME",
-    OPENER_SCRIPT_REF_NAME = "SEC_ENV_OPENER_SCRIPT_REF_NAME",
+    OPENER_SCRIPT_FOR_GERM_REF_NAME = "SEC_ENV_OPENER_SCRIPT_FOR_GERM_REF_NAME",
     LAYOUT_SCRIPT_REF_NAME = "SEC_ENV_LAYOUT_SCRIPT_REF_NAME",
     ON_CLICK_SCRIPT_NAME_PREFIX_FOR___ARBITRARY_BEHAVIOR = "SEC_ENV_ON_CLICK_SCRIPT_NAME_PREFIX_FOR___ARBITRARY_BEHAVIOR_",
     scripts = {},
@@ -98,16 +96,16 @@ function SecEnv:installEnumsAndConstants(fucker)
     ]=])
 end
 
-function SecEnv:getSecEnvScriptFor_Opener()
-    if not SecEnv.OPENER_SCRIPT then
-        SecEnv.OPENER_SCRIPT = SecEnv:initSecEnvScriptFor_Opener()
+function SecEnv:getSecEnvScriptFor_OpenerAndKeybind()
+    if not SecEnv.OPENER_AND_KEYBIND_SCRIPT then
+        SecEnv.OPENER_AND_KEYBIND_SCRIPT = SecEnv:initSecEnvScriptFor_OpenerAndKeybind()
     end
 
-    return SecEnv.OPENER_SCRIPT
+    return SecEnv.OPENER_AND_KEYBIND_SCRIPT
 end
 
-function SecEnv:initSecEnvScriptFor_Opener()
-    SecEnv.OPENER_SCRIPT = [=[
+function SecEnv:initSecEnvScriptFor_OpenerAndKeybind()
+    SecEnv.OPENER_AND_KEYBIND_SCRIPT = [=[
     local arg1, arg2 = ...;
 
     local mouseClick = button or arg1 --"button" is auto-assigned by Bliz for an ON_CLICK handler.  But for generic scripts, we must use ...
@@ -118,7 +116,7 @@ function SecEnv:initSecEnvScriptFor_Opener()
 
     --local doDebug = true
     --[[DEBUG]] if doDebug then
-    --[[DEBUG]]     print("<DEBUG>", myName, "OPENER_SCRIPT <START> germ =", germ, "flyoutMenu =",flyoutMenu, "mouseClick",mouseClick, "isClicked",isClicked, "dir",dir, "isOpen",isOpen)
+    --[[DEBUG]]     print("<DEBUG>", myName, "OPENER_AND_KEYBIND_SCRIPT <START> germ =", germ, "flyoutMenu =",flyoutMenu, "mouseClick",mouseClick, "isClicked",isClicked, "dir",dir, "isOpen",isOpen)
     --[[DEBUG]] end
 
 	if isOpen then
@@ -185,13 +183,13 @@ function SecEnv:initSecEnvScriptFor_Opener()
                 local btnName = btn and btn:GetName()
                 local btnNameType = type(btnName)
                 local numberKey = (i == 10) and "0" or tostring(i)
-                --[[DEBUG]] if doDebug then print("<DEBUG>", "=== ScriptFor_Opener()",flyoutName,"- GERM's flyout's btns -",numberKey, "DEBUG - btn",btn, "btnName",btnName, "btnNameType",btnNameType) end
+                --[[DEBUG]] if doDebug then print("<DEBUG>", "=== ScriptFor_Opener()",flyoutName,"- binding GERM's flyout's btns -",numberKey, "btn",btn, "btnName",btnName, "btnNameType",btnNameType) end
                 flyoutMenu:SetBindingClick(true, numberKey, btn, LFT_BTN)
                 if numberKey == "1" then
                     -- make the UFO's first button's keybind be the same as the UFO itself
                     local germKeyBind = germ:GetAttribute("UFO_KEYBIND_1")
                     if germKeyBind then
-                        --[[DEBUG]] if doDebug then print("<DEBUG>", "=== ScriptFor_Opener()",flyoutName,"- GERM first btn -",numberKey,"binding btnName:", btnName, btnNameType, "to mouseClick ", LFT_BTN ) end
+                        --[[DEBUG]] if doDebug then print("<DEBUG>", "=== ScriptFor_Opener()",flyoutName,"- binding GERM's first btn -",numberKey,"binding btnName:", btnName, btnNameType, "to mouseClick ", LFT_BTN ) end
                         flyoutMenu:SetBindingClick(true, btnName, btnName, LFT_BTN)
                     end
                 end
@@ -205,7 +203,7 @@ function SecEnv:initSecEnvScriptFor_Opener()
     --[[DEBUG]] if doDebug then print("<DEBUG>", "=== ScriptFor_Opener()",flyoutName,"- END !!!" ) end
 ]=]
 
-    return SecEnv.OPENER_SCRIPT
+    return SecEnv.OPENER_AND_KEYBIND_SCRIPT
 end
 
 ---@param flyoutMenuFrame FlyoutMenu
@@ -392,34 +390,6 @@ function SecEnv:initSecEnvScriptFor_Layout()
     return SecEnv.LAYOUT_SCRIPT
 end
 
-function SecEnv:getSecEnvScriptFor_KeyBinding()
-    if not SecEnv.FLYOUT_KEY_BINDING_SCRIPT then
-        SecEnv.FLYOUT_KEY_BINDING_SCRIPT = [=[
-
-        local arg1, arg2, arg3 = ...;
-        local i = arg1
-        local germ = arg2
-
-        if i > 10 then return end
-
-        local numberKey = (i == 10) and "0" or tostring(i)
---[[DEBUG]] print("<DEBUG>", "=== ScriptFor_KeyBinding()",flyoutName, " binding numberKey:", numberKey, "to mouseClick MouseClick.LEFT")
-        flyoutMenu:SetBindingClick(true, numberKey, btn, "]=].. MouseClick.LEFT ..[=[")
-        if numberKey == "1" then
-            -- make the UFO's first button's keybind be the same as the UFO itself
-            local germKeyBind = germ:GetAttribute("UFO_KEYBIND_1")
-            if germKeyBind then
---[[DEBUG]] print("<DEBUG>", "=== ScriptFor_Opener() prime? binding germKeyBind:", germKeyBind, "to mouseClick MouseClick.LEFT")
-                flyoutMenu:SetBindingClick(true, germKeyBind, btn, "]=].. MouseClick.LEFT ..[=[")
-            end
-        end
-
-]=]
-    end
-
-    return SecEnv.FLYOUT_KEY_BINDING_SCRIPT
-end
-
 -------------------------------------------------------------------------------
 --
 -- Whatever.  I'm so over it
@@ -431,16 +401,16 @@ function SecEnv:loadConfigOptions()
     UFO_DUM_DUM:setSecEnvAttribute("FLYOUT_MAX_LEN", Config:get(Config.field.name.flyoutMaxSize))
 end
 
-function SecEnv:installSecEnvScriptFor_OpenMyFlyout(secFrame)
+function SecEnv:installSecEnvScriptFor_OpenAndKeybindMyFlyout(secFrame)
     assert(not secFrame.isOpenerScriptInitialized, "Wut?  The OPENER script is already installed.  Why you call again?")
     secFrame.isOpenerScriptInitialized = true
-    secFrame:setSecEnvAttribute("_".. SecEnv.OPENER_SCRIPT_REF_NAME,
+    secFrame:setSecEnvAttribute("_".. SecEnv.OPENER_SCRIPT_FOR_GERM_REF_NAME,
     [=[
         --[[DEBUG]] if doDebug then
-        --[[DEBUG]]     print("<DEBUG>", "Germ:installSecEnvScriptFor_Opener ... CLICKY CLICK !!! button",button, "down",down)
+        --[[DEBUG]]     print("<DEBUG>", "Germ:installSecEnvScriptFor_OpenAndKeybindMyFlyout ... CLICKY CLICK !!! button",button, "down",down)
         --[[DEBUG]] end
 
-        flyoutMenu:RunAttribute("_]=]..SecEnv.FLYOUT_OPENER_AND_LAYOUT_SCRIPT_NAME ..[=[", button, down)
+        flyoutMenu:RunAttribute("_]=]..SecEnv.FLYOUT_OPENER_AND_KEYBIND_SCRIPT_NAME ..[=[", button, down)
 ]=]
     )
 end

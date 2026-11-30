@@ -510,19 +510,6 @@ function CatalogEntry:OnLoad()
     SetClampedTextureRotation(self.Arrow, 90);
 
     self.flyoutMenu = self:initFlyoutMenu(event)
-
-    --- SEC ENV BULLSHIT
-
-if true then return end -- temp disable
-
-    -- Secure Shenanigans required before initFlyoutMenu() -- here
-    SecureHandler_OnLoad(self) -- install self:SetFrameRef()
-    self:assignSecEnvMouseClickBehaviorVia_Attribute(MouseClick.ANY, SecEnv.FLYOUT_OPENER_AND_LAYOUT_SCRIPT_NAME, event)
-
-    -- FlyoutMenu
-    self:initializeSecEnv(event)       -- depends on initFlyoutMenu() above
-    self:assignAllMouseClickers(event) -- depends on initializeSecureClickers() above
-
 end
 
 function CatalogEntry:initFlyoutMenu(event)

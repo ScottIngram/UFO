@@ -483,14 +483,14 @@ end
 -- we don't know exactly what in the bags changed, but, such changes could alter usableFlyoutDef.
 -- For example, conjure food would want a UFO with such food to show it.  Or, a UFO showing a potion needs to know if the player drank the last one.
 ---@param event string|Event custom UFO metadata describing the instigating event - good for debugging
-function GermCommander:notifyAllGermsWithItems(event)
+function GermCommander:notifyAllGermsWithItemsThatInventoryChanged(event)
     ---@param germ GERM_TYPE
-    self:forEachGermIf(Germ.refreshFlyoutDefAndApply, Germ.hasItemsAndIsActive, event)
+    self:forEachGermIf(Germ.notifyThatFlyoutUsabilityHasChanged, Germ.hasItemsAndIsActive, event)
 end
 
 -- because the above eventually calls a method that does combat-unfriendly stuff,
 -- silently pacify it here so the user isn't spammed with RECONFIGURE_BUTTON messages
-GermCommander.notifyAllGermsWithItems = Pacifier:wrap(GermCommander.notifyAllGermsWithItems)
+GermCommander.notifyAllGermsWithItemsThatInventoryChanged = Pacifier:wrap(GermCommander.notifyAllGermsWithItemsThatInventoryChanged)
 
 ---@param event string|Event custom UFO metadata describing the instigating event - good for debugging
 function GermCommander:handleEventMacrosChanged(event)
@@ -498,11 +498,11 @@ function GermCommander:handleEventMacrosChanged(event)
 end
 GermCommander.handleEventMacrosChanged = Pacifier:wrap(GermCommander.handleEventMacrosChanged)
 
-function GermCommander:notifyAllGermsWithSpells(event)
+function GermCommander:notifyAllGermsWithSpellsThatKnownSpellsChanged(event)
     ---@param germ GERM_TYPE
-    self:forEachGermIf(Germ.refreshFlyoutDefAndApply, Germ.hasSpellsAndIsActive, event)
+    self:forEachGermIf(Germ.notifyThatFlyoutUsabilityHasChanged, Germ.hasSpellsAndIsActive, event)
 end
-GermCommander.notifyAllGermsWithSpells = Pacifier:wrap(GermCommander.notifyAllGermsWithSpells)
+GermCommander.notifyAllGermsWithSpellsThatKnownSpellsChanged = Pacifier:wrap(GermCommander.notifyAllGermsWithSpellsThatKnownSpellsChanged)
 
 --[[
 -- unused atm

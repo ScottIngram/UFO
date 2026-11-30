@@ -191,3 +191,7 @@ function UfoMixIn:registerMyEventsForDebugger()
         Config:registerEventHandlerForDebugger(v)
     end
 end
+
+function iconToString(icon)
+    return string.format("|T%s:0|t", icon or DEFAULT_ICON_FULL_CAPS)
+end

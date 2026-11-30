@@ -95,7 +95,7 @@ function Button_Mixin:setIcon(icon, event)
             zebug.warn:event(event):owner(self):line(20, "BLOCKED BLIZ SetTexture for germ")
         end
     end
-    zebug.info:event(event):owner(self):print("setting icon",icon)
+    zebug.info:event(event):owner(self):print("setting icon",icon, iconToString(icon))
     self.originalIconSetTextureFunc(iconFrame, icon) -- the iconFrame is the self for the original SetTexture
     self.iconTexture = icon
 end

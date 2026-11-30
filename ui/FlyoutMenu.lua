@@ -232,7 +232,7 @@ end
 function FlyoutMenu:installSecEnvScriptsTo_Open()
     assert(not self.isOpenerScriptInitialized, "Wut?  The OPENER script is already installed.  Why you call again?")
     self.isOpenerScriptInitialized = true
-    self:setSecEnvAttribute("_".. SecEnv.FLYOUT_OPENER_AND_LAYOUT_SCRIPT_NAME, SecEnv:getSecEnvScriptFor_Opener())
+    self:setSecEnvAttribute("_".. SecEnv.FLYOUT_OPENER_AND_KEYBIND_SCRIPT_NAME, SecEnv:getSecEnvScriptFor_OpenerAndKeybind())
     self:setSecEnvAttribute("_".. SecEnv.FLYOUT_LAYOUT_SCRIPT_NAME, SecEnv:getSecEnvScriptFor_Layout())
     --self:setSecEnvAttribute("_".. SecEnv.FLYOUT_KEY_BINDING_SCRIPT_NAME, SecEnv:getSecEnvScriptFor_KeyBinding())
 end
