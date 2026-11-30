@@ -91,6 +91,10 @@ function GermCommander:forEachGermIf(opFunction, fitnessFunc, event, ...)
     end
 end
 
+function GermCommander:doAllMasque()
+    self:forEachGermIf(Germ.doMasque, Germ.isMissingMasque, "Masque")
+end
+
 -- Used to go through the saved config when the germs may not all have been created yet (during first load or spec change).
 -- Is also a *slightly* more efficient forEachActiveGerm() due to the fact that inactive Germs get removed from the placements.
 ---@param func function(btnSlotIndex, flyoutId, eventId) will be invoked for every placement and get the btnSlotIndex & flyoutId for each one

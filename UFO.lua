@@ -330,11 +330,6 @@ function HandlersForAddonLoadedEvents:Blizzard_ProfessionsBook()
     end
 end
 
-function HandlersForAddonLoadedEvents:LargerMacroIconSelection(name)
-    zebug.trace:name("listener"):print("Heard addon load: LargerMacroIconSelection")
-    supportLargerMacroIconSelection()
-end
-
 function HandlersForAddonLoadedEvents:UFO(name)
     zebug.trace:name("listener"):print("Heard addon load", name)
 end

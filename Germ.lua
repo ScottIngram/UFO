@@ -173,6 +173,8 @@ function Germ:new(flyoutId, btnSlotIndex, event)
 
     self.isNew = false
 
+    self:doMasque()
+
     return self
 end
 
@@ -1199,6 +1201,22 @@ function Germ:getSecEnvScriptFor_ON_CLICK_rndEtcButtonPicker()
 ]=]
     end
     return SecEnv.ON_CLICK_RND_ETC_PICK_BTN_SCRIPT
+end
+
+-------------------------------------------------------------------------------
+-- Masque support 
+-------------------------------------------------------------------------------
+
+function Germ:doMasque()
+    if ThirdPartyAddonSupport.Masque then
+        ThirdPartyAddonSupport.Masque.registerGerm(self)
+        self.flyoutMenu:forEachButton(ButtonOnFlyoutMenu.doMasque)
+        self.hasMasque = true
+    end
+end
+
+function Germ:isMissingMasque()
+    return not self.hasMasque
 end
 
 -------------------------------------------------------------------------------

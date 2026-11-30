@@ -69,6 +69,8 @@ function ButtonOnFlyoutMenu:new(flyoutMenu, i)
 
     zebug.info:owner(flyoutName):mark(Mark.HORDE):print("DONE! flyoutMenu",flyoutMenu, "flyoutName",flyoutName, "i",i, "myName",myName, "GetID", self:GetID(), "GetParentKey",self:GetParentKey(i))
 
+    self:doMasque()
+
     return self
 end
 
@@ -575,6 +577,19 @@ function ButtonOnFlyoutMenu:onDragStartDoPickup()
 end
 
 -------------------------------------------------------------------------------
+-- Masque support 
+-------------------------------------------------------------------------------
+
+function ButtonOnFlyoutMenu:doMasque()
+    if ThirdPartyAddonSupport.Masque then
+        if not self.hasMasque then
+            ThirdPartyAddonSupport.Masque.registerBofm(self)
+            self.hasMasque = true
+        end
+    end
+end
+
+-------------------------------------------------------------------------------
 -- Debugger tools
 -------------------------------------------------------------------------------
 
@@ -614,6 +629,9 @@ end
 function ButtonOnFlyoutMenu:UpdateButtonArt()
     SmallActionButtonMixin.UpdateButtonArt(self)
     self:ClearNormalTexture() -- get rid of the odd nameless Atlas member that is the wrong size
-    self.NormalTexture:Show() -- show the square
-    self.NormalTexture:SetSize(32,31)
+    if not ThirdPartyAddonSupport.Masque then
+        self.NormalTexture:Show() -- show the square
+        self.NormalTexture:SetSize(32,31)
+    end
+
 end

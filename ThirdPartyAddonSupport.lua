@@ -8,41 +8,89 @@ Ufo.Wormhole() -- Lua voodoo magic that replaces the current Global namespace wi
 local zebug = Zebug:new(Z_VOLUME_GLOBAL_OVERRIDE or Zebug.WARN)
 
 ---@class ThirdPartyAddonSupport : UfoMixIn
----@field isAnyActionBarAddonActive boolean
 ---@field ufoType string The classname
+---@field isAnyActionBarAddonActive boolean
+---@field addonsSupported table<string,function> registry of the supported third party addons
+---@field isLoaded table<string,boolean> listing of which addons are present
 ThirdPartyAddonSupport = {
     ufoType = "ThirdPartyAddonSupport",
     isAnyActionBarAddonActive = false,
+    addonsSupported = {}, -- see registry below
+    isLoaded = {},
 }
+
 UfoMixIn:mixInto(ThirdPartyAddonSupport)
 
 -------------------------------------------------------------------------------
 -- Data
 -------------------------------------------------------------------------------
 
----@class SUPPORTED_ADDONS -- IntelliJ-EmmyLua annotation
----@field activate function
-local SUPPORTED_ADDONS -- to be defined below
 local warned = false
 local _getterOfBtnParentAsProvidedByAddon
+
+-------------------------------------------------------------------------------
+-- REGISTRY
+-------------------------------------------------------------------------------
+
+local AddonsSupported = ThirdPartyAddonSupport.addonsSupported
+
+function AddonsSupported:Masque()
+    doSupportMasque()
+end
+
+function AddonsSupported:ElvUI()
+    local getter = getParentForElvUI
+    doSupportActionBarAddon(getter)
+end
+
+function AddonsSupported:Dominos()
+    local getter = getParentForDominos
+    doSupportActionBarAddon(getter)
+end
+
+function AddonsSupported:Bartender4()
+    local getter = getParentForBartender4
+    doSupportActionBarAddon(getter)
+end
+
+function AddonsSupported:LargerMacroIconSelection()
+    _G.LargerMacroIconSelection:Initialize(XML_UI.UFO_IconPicker)
+end
+
+function AddonsSupported:MacroToolkit()
+    Catalog:createToggleButton(_G.MacroToolkitFrame, _G.MacroToolkitFrameCloseButton)
+    MacroShitShow:init()
+end
 
 -------------------------------------------------------------------------------
 -- Methods / Functions
 -------------------------------------------------------------------------------
 
 function ThirdPartyAddonSupport:detectSupportedAddons()
-    for addonName, methods in pairs(SUPPORTED_ADDONS) do
-        zebug.info:print("Checking - addon", addonName)
-        if C_AddOns.IsAddOnLoaded(addonName) then
-            msgUserOrNot(L10N.DETECTED, addonName)
-            SUPPORTED_ADDONS[addonName].activate(addonName)
+    local callbacks
+
+    for name, func in pairs(self.addonsSupported) do
+        zebug.trace:owner(name):print("Checking - addon", name)
+        local doSupportAndAnnounce = function()
+            msgUserOrNot(L10N.DETECTED, name)
+            func(name)
+            self.isLoaded[name] = true
+        end
+
+        if C_AddOns.IsAddOnLoaded(name) then
+            doSupportAndAnnounce()
+        else
+            -- if the addon has not been loaded yet, it may get loaded later
+            zebug.info:owner(name):print("Not found - addon", name, "Installing handler to listen for it to load.")
+            if not callbacks then callbacks = {} end
+            callbacks[name] = doSupportAndAnnounce
         end
     end
-end
 
--------------------------------------------------------------------------------
--- Action Bar Addons
--------------------------------------------------------------------------------
+    if callbacks then
+        BlizGlobalEventsListener:register(self, {}, callbacks)
+    end
+end
 
 ---@param babb BlizActionBarButton
 function ThirdPartyAddonSupport:getBtnParentAsProvidedByAddon(babb)
@@ -55,7 +103,16 @@ function ThirdPartyAddonSupport:getBtnParentAsProvidedByAddon(babb)
     return btnParent
 end
 
----@param babb BlizActionBarButton
+-------------------------------------------------------------------------------
+-- bridge code for Action Bar Addons
+-------------------------------------------------------------------------------
+
+function doSupportActionBarAddon(parentGetterFunc)
+    ThirdPartyAddonSupport.isAnyActionBarAddonActive = true
+    _getterOfBtnParentAsProvidedByAddon = parentGetterFunc
+end
+
+------@param babb BlizActionBarButton
 function getParentForBartender4(babb)
     local btnSlotIndex = babb.btnSlotIndex
     local name = "BT4Button" .. btnSlotIndex
@@ -154,50 +211,33 @@ function getParentForDominos(babb)
     return parent
 end
 
-function activateActionBarAddon(parentGetterFunc)
-    ThirdPartyAddonSupport.isAnyActionBarAddonActive = true
-    _getterOfBtnParentAsProvidedByAddon = parentGetterFunc
-end
-
 -------------------------------------------------------------------------------
--- Icons
+-- Masque
 -------------------------------------------------------------------------------
 
-function supportLargerMacroIconSelection()
-    LargerMacroIconSelection:Initialize(UFO_IconPicker)
-end
+-- will create hooks:
+-- ThirdPartyAddonSupport.Masque.registerGerm(germFrame)
+-- ThirdPartyAddonSupport.Masque.registerBofm(btnFrame)
+function doSupportMasque()
+    local Masque = LibStub and LibStub("Masque", true)
+    if not Masque then return end
 
-function supportMacroToolkit()
-    Catalog:createToggleButton(MacroToolkitFrame, MacroToolkitFrameCloseButton)
-    MacroShitShow:init()
-end
-
--------------------------------------------------------------------------------
--- Constants
--- I have to put these after the function declarations due to Lua's one-pass compiler.
--------------------------------------------------------------------------------
-
-SUPPORTED_ADDONS = {
-    Bartender4 = {
-        activate = function(addonName)
-            activateActionBarAddon(getParentForBartender4)
+    local germs = Masque:Group(ADDON_NAME, "on Action Bars")
+    local bofms = Masque:Group(ADDON_NAME, "on Flyouts")
+    ---@class Masque
+    ---@field registerGerm function
+    ---@field registerBofm function
+    ThirdPartyAddonSupport.Masque = {
+        registerGerm = function(btnFrame)
+            zebug.info:owner(btnFrame):print("Masque:registerGerm")
+            germs:AddButton(btnFrame)
         end,
-    },
-    ElvUI = {
-        activate = function(addonName)
-            activateActionBarAddon(getParentForElvUI)
+        registerBofm = function(btnFrame)
+            zebug.trace:owner(btnFrame):print("Masque:registerBofm")
+            bofms:AddButton(btnFrame)
         end,
-    },
-    Dominos = {
-        activate = function(addonName)
-            activateActionBarAddon(getParentForDominos)
-        end,
-    },
-    LargerMacroIconSelection = {
-        activate = supportLargerMacroIconSelection,
-    },
-    MacroToolkit = {
-        activate = supportMacroToolkit,
     }
-}
 
+    -- in case Masque loaded after UFO, then we have not applied any masques to any frames.  Do so now.
+    GermCommander:doAllMasque()
+end
