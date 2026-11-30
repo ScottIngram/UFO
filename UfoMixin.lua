@@ -117,8 +117,19 @@ function UfoMixIn:getNameForBlizThingy(type, id)
         name =  getPetNameAndIcon(id) -- from UFO's BtnDef.lua
     elseif type == ButtonType.BROKENP or type == ButtonType.PSPELL then
         name = "Some Pet Command" -- BrokenPetCommand[self.brokenPetCommandId].name -- from UFO's PetShitShow.lua
+    elseif type == ButtonType.OUTFIT then
+        local o = C_TransmogOutfitInfo.GetOutfitInfo(id)
+        self.name = o and o.name or "UnKnOwN"
+    elseif type == "flyout" then
+        name = GetFlyoutInfo(id) or "FlyFlew"
+    elseif type == nil then
+        name = "nIl"
+        zebug.info:print("Found nil type")
+    elseif ButtonDef:isKnownType(type) then
+        name = "Mote of "..type
     else
-        zebug.warn:print("Unknown type", type)
+        --zebug.info:print("Unknown type",toStr(type or ""))
+        name = "uNkNoWn"
     end
 
     return name

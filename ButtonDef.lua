@@ -122,6 +122,29 @@ function isMacroGlobal(macroId)
 end
 
 -------------------------------------------------------------------------------
+-- Class Methods
+-------------------------------------------------------------------------------
+
+local isKnownMap
+
+---@param type ButtonType
+function ButtonDef:isKnownType(type)
+    if not isKnownMap then
+        isKnownMap = {}
+        for k, v in pairs(ButtonType) do
+            isKnownMap[v] = k
+        end
+    end
+
+    if (self ~= ButtonDef) and not type then
+        -- we are an instance of ButtonDef (not the class itself) and no type was passed in
+        type = self.type
+    end
+
+    return isKnownMap[type or ""] or false
+end
+
+-------------------------------------------------------------------------------
 -- Methods
 -------------------------------------------------------------------------------
 
@@ -320,7 +343,7 @@ function ButtonDef:setIdAndType(id, type)
             self.petSpellId = id
         end
     else
-        zebug.warn:owner(self):print("Sorry, I don't recognize this type of button:", type)
+        zebug.info:owner(self):print("Sorry, I don't recognize this type of button:", type)
         Ufo.unknownType = type or "UnKnOwN"
         type = nil
         self = nil

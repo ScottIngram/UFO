@@ -127,6 +127,11 @@ function EventHandlers:ACTIVE_TALENT_GROUP_CHANGED(eName, n, unreliableSpecId)
 end
 
 function EventHandlers:SPELLS_CHANGED(eventName, n)
+    -- this event fires when (according to wowpedia):
+    -- spells in the spellbook change in any way.
+    -- Can be trivial (e.g.: icon changes only),
+    -- or substantial (e.g.: learning or unlearning spells/skills).
+    -- Huh, maybe instead I should use LEARNED_SPELL_IN_TAB, UPDATE_SHAPESHIFT_FORM, PET_BAR_UPDATE, maybe talent related... oh ffs, nvm.
     if not Ufo.hasShitCalmedTheFuckDown then return end
     zebug.info:mCircle():name("handler"):newEvent(Ufo, eventName, n):run(function(event)
         GermCommander:notifyAllGermsWithSpellsThatKnownSpellsChanged(event)
