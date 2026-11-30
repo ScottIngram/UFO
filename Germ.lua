@@ -208,10 +208,12 @@ function Germ:applyConfigFromFlyoutDef(event)
     self.flyoutMenu:applyConfigForGerm(self, event)
 end
 
-function Germ:applyConfigForShowLabel(event)
+function Germ:showLabel(event)
     local txt = Config:get("showLabels") and self:getUfoLabel() or ""
     self.Name:SetText(txt)
 end
+
+Germ.applyConfigForShowLabel = Germ.showLabel
 
 function Germ:getName()
     return self:GetName()
@@ -362,8 +364,7 @@ function Germ:changeFlyoutIdAndEnable(flyoutId, event)
     -- seems like if the new flyoutId is the same as a the old one, then, I could skip a lot (all?) of this...
     -- but I vaguely remember that I tried that and something went wrong... but I can't remember why.
     self.flyoutId = flyoutId
-    self:initLabelString()
-    zebug.info:event(event):owner(self):print("EnAbLe GeRm :-)")
+    self:showLabel()
 
     self:closeFlyout()
     self:doIcon(event)
