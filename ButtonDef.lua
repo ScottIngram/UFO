@@ -30,6 +30,11 @@ ButtonType = {
     MACRO_TEXT = "macroText",
 }
 
+---@class ButtonSubType
+ButtonSubType = {
+    MACRO_TEXT = "macrotext",
+}
+
 -------------------------------------------------------------------------------
 -- BlizApiFieldDef
 -- maps my types into Bliz types.
@@ -734,7 +739,7 @@ function ButtonDef:asSecureClickHandlerAttributes(event)
         -- summon the pet via a macro
         -- TODO: fix bug where this fails in combat - perhaps control:CallMethod(keyName, ...) ?
         local petMacro = "/run C_PetJournal.SummonPetByGUID(" .. QUOTE .. self.petGuid .. QUOTE ..")"
-        return ButtonType.MACRO, "macrotext", petMacro
+        return ButtonType.MACRO, ButtonSubType.MACRO_TEXT, petMacro
     elseif ButtonType.SPELL == self.type then
 --[[
         if false and self.spellId == CLEAR_CURRENT_TRANSMOGRIFICATIONS_SPELL_ID then
@@ -742,7 +747,7 @@ function ButtonDef:asSecureClickHandlerAttributes(event)
             -- actually, it's not even a spell. SecureActionButtonTemplate can't cast it.  Not by name nor ID.  GG, Bliz. GfG. GGF.
 
             -- the following doesn't actually work
-            --return ButtonType.MACRO, "macrotext", "/cast Clear Current Transmogrifications"
+            --return ButtonType.MACRO, ButtonSubType.MACRO_TEXT, "/cast Clear Current Transmogrifications"
             return ButtonType.SPELL, ButtonType.SPELL, "Clear Current Transmogrifications" -- CLEAR_CURRENT_TRANSMOGRIFICATIONS_SPELL_ID
         end
 ]]
@@ -753,7 +758,7 @@ function ButtonDef:asSecureClickHandlerAttributes(event)
         if professionSnafuId then
             local profMacro = sprintf("/run C_TradeSkillUI.OpenTradeSkill(%d)", professionSnafuId)
             zebug.trace:event(event):owner(self):print("name",self.name, "professionSnafuId", professionSnafuId, "profMacro",profMacro)
-            return ButtonType.MACRO, "macrotext", profMacro
+            return ButtonType.MACRO, ButtonSubType.MACRO_TEXT, profMacro
         end
         -- if the prof name was NOT found in the ProfessionShitShow mapping, then,
         -- it was something like "Herbalism Journal" and not "Herbalism"
@@ -764,29 +769,29 @@ function ButtonDef:asSecureClickHandlerAttributes(event)
             local bpc = BrokenPetCommand[self.brokenPetCommandId]
             zebug.trace:event(event):owner(self):print("self.brokenPetCommandId",self.brokenPetCommandId, "bpc.macro",bpc.macro)
             --zebug.warn:dumpy("BrokenPetCommand bpc",bpc)
-            return ButtonType.MACRO, "macrotext", bpc.macro
+            return ButtonType.MACRO, ButtonSubType.MACRO_TEXT, bpc.macro
         elseif brokenPetCommand.scripty then
             local scripty = BrokenPetCommand[self.brokenPetCommandId].scripty
             local type = "SCRIPT_FOR_" .. self.brokenPetCommandId
             return type, "_"..type, scripty
         end
         local macroText = BrokenPetCommand[self.brokenPetCommandId]
-        return ButtonType.MACRO, "macrotext", macroText
+        return ButtonType.MACRO, ButtonSubType.MACRO_TEXT, macroText
     elseif ButtonType.OUTFIT == self.type then
         if not self.outfitIndex then
             self:initOutfit()
         end
         --local body = sprintf('/say outfit ID=%d INDEX=%d "%s"', self.outfitId, self.outfitIndex, self:getName())
         local body = sprintf("/outfit %d", self.outfitIndex)
-        return ButtonType.MACRO, "macrotext", body
+        return ButtonType.MACRO, ButtonSubType.MACRO_TEXT, body
     elseif ButtonType.ITEM == self.type then
         -- because using items by name implies rank 1 and never rank 2 or 3 we must use by the item's ID
         return ButtonType.ITEM, ButtonType.ITEM, "item:".. self.itemId -- but not just itemId, it must be item:itemId - I hate you Bliz
     elseif ButtonType.MACRO_TEXT == self.type then
-        return ButtonType.MACRO, "macrotext", self.macroText
+        return ButtonType.MACRO, ButtonSubType.MACRO_TEXT, self.macroText
     elseif ButtonType.SUMMON_RANDOM_FAVORITE_MOUNT == self.type then
         local macroText = BlizApiFieldDef[self.type].macroText
-        return ButtonType.MACRO, "macrotext", macroText
+        return ButtonType.MACRO, ButtonSubType.MACRO_TEXT, macroText
     end
 
     -- "fall-through" block - generic handler for standard cases

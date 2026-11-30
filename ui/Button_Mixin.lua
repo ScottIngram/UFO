@@ -332,7 +332,7 @@ end
 
 -- because in the world of Bliz SECURE
 -- if your type = "type3"
--- then your key must be key.."3" where key is typically "spell" or "item" etc.
+-- then your key must be key.."3" where key is typically "spell" or "item" etc. thus "spell3" or "item3"
 ---@param secEnvMouseClickId SecEnvMouseClickId
 function Button_Mixin:adjustSecureKeyToMatchTheMouseClick(secEnvMouseClickId, key)
     local mouseBtnNumber = self:getMouseBtnNumber(secEnvMouseClickId)
@@ -352,8 +352,21 @@ function Button_Mixin:assignSecEnvMouseClickBehaviorVia_AttributeFromBtnDef(mous
     if btnDef then
         local secEnvMouseClickId = MouseClickAsSecEnvId[mouseClick] -- "type1" or "type2" etc
         local typeOfAction, typeOfActionButDumber, actualAction = btnDef:asSecureClickHandlerAttributes(event)
-        -- typeOfActionButDumber = typeOfActionButDumber or typeOfAction
         local typeOfActionButDumberAdjustedToMatchMouseClick = self:adjustSecureKeyToMatchTheMouseClick(secEnvMouseClickId, typeOfActionButDumber)
+
+        -- because in Bliz World,
+        -- a ("macro" -> "macro" -> macroNameOrId)
+        -- will, if present, supersede a ("macro" -> "macrotext" -> arbitraryMacroCode)
+        -- then we must erase the macroNameOrId (if any) for the arbitraryMacroCode to be executed.
+        if typeOfActionButDumber == ButtonSubType.MACRO_TEXT then
+            local clickAlignedName = self:adjustSecureKeyToMatchTheMouseClick(secEnvMouseClickId, ButtonType.MACRO)
+            local existingVal = self:GetAttribute(clickAlignedName)
+            if exists(existingVal) then
+                self:SetAttribute(clickAlignedName, "")
+                zebug.warn:mMoon():event(event):owner(self):noName():print("erased attr", clickAlignedName, "having had val", '"'..existingVal..'"')
+            end 
+        end
+
         zebug.info:mMoon():event(event):owner(self):noName():print("t",secEnvMouseClickId, "type", typeOfAction, "typeDumber", typeOfActionButDumber, "typeDumberAdjusted", typeOfActionButDumberAdjustedToMatchMouseClick, "actualAction", actualAction)
 
         self:SetAttribute(secEnvMouseClickId, typeOfAction) -- eg "type1" -> "macro"
