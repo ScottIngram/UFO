@@ -89,6 +89,7 @@ Preset.defs[id] = {
             ["name"] = 	L10N.REMOVE_TARGETS_MARK,
             ["icon"] = 135768,
             ["atlas"] = "GM-raidMarker-reset",
+            ["noRnd"] = true,
         },
     },
 }
