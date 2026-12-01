@@ -16,11 +16,12 @@ local zebug = Zebug:new(Z_VOLUME_GLOBAL_OVERRIDE or Zebug.INFO)
 ---@field startTime table <number, number> moment a spell was most recently cast
 SpellCd = {
     fullDuration = {},
+    GCDs = {},
     startTime = {},
     trackedIds = {},
 }
 
-local fullDuration, startTime, trackedIds = SpellCd.fullDuration, SpellCd.startTime, SpellCd.trackedIds
+local fullDuration, startTime, trackedIds, GCDs = SpellCd.fullDuration, SpellCd.startTime, SpellCd.trackedIds, SpellCd.GCDs
 
 -------------------------------------------------------------------------------
 -- Methods
@@ -45,11 +46,12 @@ end
 function SpellCd:getFullDuration(spellId)
     if not fullDuration[spellId] then
         -- look up the spell's standard duration and cache it
-        local cooldownDurationMilliseconds = GetSpellBaseCooldown(spellId) or 0
-        fullDuration[spellId] = cooldownDurationMilliseconds/1000
+        local cooldownDurationMilliseconds, GCD = GetSpellBaseCooldown(spellId)
+        fullDuration[spellId] = (cooldownDurationMilliseconds or 0) / 1000
+        GCDs[spellId] = (GCD or 0) / 1000
     end
 
-    return fullDuration[spellId]
+    return fullDuration[spellId], GCDs[spellId]
 end
 
 function SpellCd:getStart(spellId)
@@ -66,8 +68,12 @@ function SpellCd:calculateStatus(spellId, event, owner)
     local cdState = C_Spell.GetSpellCooldown(spellId)
     local isEnabled, isActive = cdState.isEnabled, cdState.isActive
     local passage = math.floor(now - (startTime[spellId] or now))
-    local cooldownFullDuration = self:getFullDuration((spellId))
+    local cooldownFullDuration, GCD = self:getFullDuration((spellId))
     local remainder
+
+    if cooldownFullDuration < GCD then
+        cooldownFullDuration = GCD
+    end
 
     if isEnabled and isActive then
         local justCast = (startTime[spellId] == nil) -- this is an assumption and depends on the timeliness of events
