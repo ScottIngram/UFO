@@ -167,12 +167,10 @@ function Germ:new(flyoutId, btnSlotIndex, event)
 
     -- Blizz things
     ButtonStateBehaviorMixin.OnLoad(self)
-    self:UpdateArrowShown()
-    self:UpdateArrowPosition()
-    self:UpdateArrowRotation()
+    self:render(event)
 
     self.isNew = false
-
+    
     self:doMasque()
 
     return self
@@ -181,8 +179,10 @@ end
 function Germ:render(event)
     if self:isInactive(event) then return end
     self:safelySetSecEnvAttribute(SecEnvAttribute.flyoutDirection, self:getDirection(event))
+    self:UpdateArrowShown()
+    self:UpdateArrowPosition()
     self:UpdateArrowRotation() -- VOLATILE if action bar changes direction... and changes when open/closed
-    self:renderCooldownsAndCountsAndStatesEtc(event) -- TODO: v11.1 verify this is working properly.  do I need to do more? -- What happens if I remove this?
+    self:renderCooldownsAndCountsAndStatesEtc(event)
     self.flyoutMenu:renderAllBtnCooldownsEtc(event)
 end
 
@@ -203,11 +203,13 @@ function Germ:notifyOfChangeToFlyoutDef(event)
 end
 
 function Germ:applyConfigFromFlyoutDef(event)
+    zebug.info:event(event):owner(self):print("flyout", self.flyoutMenu)
     self:doIcon(event)
     self:applyConfigForShowLabel(event)
     self:updateClickerForPrimaryButton(event)
     self:doMyKeybindings(event)
     self.flyoutMenu:applyConfigForGerm(self, event)
+    self:render()
 end
 
 function Germ:showLabel(event)
@@ -290,11 +292,12 @@ end
 
 -- relies on the flyoutDef so that should be finalized before calling this
 function Germ:doIcon(event)
+    -- always use the icon selected by the user (during configuration), if any
     local flyoutDef = self:getFlyoutDef()
     if flyoutDef.icon then
         self:setIcon(flyoutDef.icon, event)
     else
-        local btnDef = self:getPrimeBtn():getDef()
+        local btnDef = self:getDef()
         self:setIconViaBtnDef(btnDef, event)
     end
 end
@@ -367,7 +370,7 @@ function Germ:changeFlyoutIdAndEnable(flyoutId, event)
     -- seems like if the new flyoutId is the same as a the old one, then, I could skip a lot (all?) of this...
     -- but I vaguely remember that I tried that and something went wrong... but I can't remember why.
     self.flyoutId = flyoutId
-    self:getFlyoutDef()
+    self:getFlyoutDef() -- I don't think this does anything impactful
     self.flyoutMenu:applyConfigForGerm(self, event)
     self:showLabel()
     self:doIcon(event)
@@ -377,6 +380,7 @@ function Germ:changeFlyoutIdAndEnable(flyoutId, event)
     self:Show()
     self:updateClickerForPrimaryButton(event)
     self:Enable()
+    self:render()
 end
 
 function Germ:pickupFromSlotAndClear(event)
@@ -476,6 +480,8 @@ end
 function Germ:getDef()
     return self:getBtnDef(self.primeBtnIndex or 1)
 end
+
+Germ.getPrimeBtnDef = Germ.getDef
 
 ---@return BOFM_TYPE
 function Germ:getPrimeBtn()

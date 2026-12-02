@@ -265,59 +265,57 @@ function Button_Mixin:updateCooldown(event)
     end
 end
 
-function OLD_CATA_SpellFlyoutButton_UpdateCount (self)
-    local text = _G[self:GetName().."Count"];
-
-    if ( IsConsumableSpell(self.spellID)) then
-        local count = C_Spell.GetSpellCastCount(self.spellID);
-        if ( count > (self.maxDisplayCount or 9999 ) ) then
-            text:SetText("*");
-        else
-            text:SetText(count);
-        end
-    else
-        text:SetText("");
-    end
-end
-
 function Button_Mixin:updateCount(event)
     local btnDef = self:getDef()
     local itemId = btnDef and btnDef.itemId
-    if not itemId then return end
     local hasItem = exists(itemId)
+    local count, countStr
+    
+    if hasItem then
+        local name, _, _, _, _, itemType, _, _, _, _, _, classId, _ = C_Item.GetItemInfo(itemId)
+        zebug.info:event("event"):owner(self):print("name",name, "itemType",itemType, "classId",classId)
 
-    if not hasItem then
+        local includeBank = false
+        local includeCharges = false
+        count = C_Item.GetItemCount(itemId, includeBank, includeCharges)
+
+        local isItem = (classId == Enum.ItemClass.Consumable)
+        local minValToShow = isItem and 1 or 2
+        if count < minValToShow then
+            countStr = "" 
+        else
+            countStr = count
+        end
+    else
         local spellId = btnDef and btnDef.spellId
         if exists(spellId) then
-            zebug.trace:event(event):owner(self):print("spellID",self.spellID)
-            -- use Bliz's built-in handler for the stuff it understands, ie, not items
-            OLD_CATA_SpellFlyoutButton_UpdateCount(self)
-            -- whatabout ActionBarActionButtonMixin:UpdateCount
-            return
+            zebug.trace:event(event):owner(self):print("spellId",spellId)
+            if C_Spell.IsConsumableSpell(spellId) then
+                count = C_Spell.GetSpellCastCount(spellId)
+            end
         end
     end
 
-    local name, itemType, display
-    if hasItem then
-        name, _, _, _, _, itemType = C_Item.GetItemInfo(itemId)
-    end
-    local includeBank = false
-    local includeCharges = true
-    local count = C_Item.GetItemCount(itemId, includeBank, includeCharges)
-    local tooMany = ( count > (self.maxDisplayCount or 9999 ) )
-    zebug.trace:event(event):owner(self):print("itemId",itemId, "hasItem",hasItem, "name",name, "itemType",itemType, "max",self.maxDisplayCount, "count",count, "tooMany",tooMany)
-
-    local max = self.maxDisplayCount or 9999
-    if count > max then
-        display = ">"..max
-    elseif CONSUMABLE == itemType then
-        display = (count == 0) and "" or count
-    else
-        display = (count == 0 or count == 1) and "" or count
+    if not countStr then
+        if count then
+            countStr = toStr(count)
+        else
+            countStr = ""
+        end
     end
 
-    local textFrame = _G[self:GetName().."Count"];
-    textFrame:SetText(display);
+    if count then
+        local tooMany = ( count > (self.maxDisplayCount or 9999 ) )
+        zebug.trace:event(event):owner(self):print("itemId",itemId, "hasItem",hasItem, "max",self.maxDisplayCount, "count",count, "tooMany",tooMany)
+
+        local max = self.maxDisplayCount or 9999
+        if count > max then
+            countStr = ">"..max
+        end
+    end
+
+
+    self:getCountFrame():SetText(countStr)
 end
 
 -------------------------------------------------------------------------------

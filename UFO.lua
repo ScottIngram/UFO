@@ -177,20 +177,20 @@ function EventHandlers:UPDATE_MACROS(eName, n)
     end)
 end
 
-function EventHandlers:UNIT_INVENTORY_CHANGED(eName, n, id)
+function EventHandlers:BAG_UPDATE_DELAYED(eName, n, id)
     if not Ufo.hasShitCalmedTheFuckDown then return end
     -- only care about events that affect the player
     zebug.info:mDiamond():name("handler"):newEvent(Ufo, eName, n):run(function(event)
-        if id == "player" then
-            GermCommander:notifyAllGermsWithItemsThatInventoryChanged(event)
-        else
-            zebug.info:mDiamond():name("handler"):print("ignoring not player id", id)
-        end
+        zebug.info:owner(event):print("goodies come, goodies go.")
+        GermCommander:notifyAllGermsWithItemsThatInventoryChanged(event)
     end)
 end
 
 -- an absolute shitstorm of UNIT_INVENTORY_CHANGED and BAG_UPDATE vomit happens during the loading screen, so throttle this motherfucker
-EventHandlers.UNIT_INVENTORY_CHANGED = Throttler:throttleAndNoQueue(1.0, "Ufo:BAG_UPDATE", EventHandlers.UNIT_INVENTORY_CHANGED)
+-- and then in 06/02/2025 I worked on this bug:
+-- bugfix #39: GetItemCount is unreliable feculence during BAG_UPDATE. compensate for Bliz API bullshit.
+-- and as a result I tried using UNIT_INVENTORY_CHANGED instead, which was a mistake.  Let's go with BAG_UPDATE_DELAYED which I only just learned about
+--EventHandlers.BAG_UPDATE = Throttler:throttleAndNoQueue(1, "Ufo:BAG_UPDATE", EventHandlers.BAG_UPDATE_DELAYED)
 
 --[[
 function EventHandlers:UPDATE_VEHICLE_ACTIONBAR(eName, n)

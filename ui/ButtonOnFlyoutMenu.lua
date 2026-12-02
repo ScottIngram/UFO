@@ -543,7 +543,6 @@ function ButtonOnFlyoutMenu:onDragStartDoPickup()
     local flyoutMenu = self:getFlyoutMenu()
     if not flyoutMenu.isForCatalog then return end
 
-    local label = HK.onDragStartWhileDragging
     local isDragging = GetCursorInfo()
     if isDragging then
         zebug.info:mTriangle():owner(self):newEvent(self, HK.onDragStartWhileDragging):run(function(event)
@@ -553,12 +552,6 @@ function ButtonOnFlyoutMenu:onDragStartDoPickup()
     end
 
     local btnDef = self:getDef()
---[[
-    if self:abortIfUnusable(btnDef) then
-        -- TODO - work some sort of proxy magic to let a toon drag around a spell they don't know
-        return
-    end
-]]
 
     zebug.info:mTriangle():owner(self):newEvent(self, HK.onDragStartDoPickup):run(function(event)
         local isOk, err = btnDef:pickupToCursor(event)
