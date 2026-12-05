@@ -353,19 +353,19 @@ function ButtonOnFlyoutMenu:initializeForGermSecEnv()
         doDebug    = UFO_DUM_DUM:GetAttribute("DO_DEBUG") or false
      ]=])
 
-    self:installSecEnvScriptFor_ON_CLICK()
+    self:installSecEnvScriptFor_ON_CLICK_promoteToGerm()
 end
 
 local SEC_ENV_SCRIPT_FOR_ON_CLICK
 
-function ButtonOnFlyoutMenu:installSecEnvScriptFor_ON_CLICK()
+function ButtonOnFlyoutMenu:installSecEnvScriptFor_ON_CLICK_promoteToGerm()
     assert(not self.onClickScriptInitialized, "Wut?  The ON_CLICK_SCRIPT is already installed.  Why you call again?")
     self.isOnClickScriptInitialized = true
-    local script = self:getSecEnvScriptFor_ON_CLICK()
+    local script = self:getSecEnvScriptFor_ON_CLICK_promoteToGerm()
     self:WrapScript(self, Script.ON_CLICK, script )
 end
 
-function ButtonOnFlyoutMenu:getSecEnvScriptFor_ON_CLICK()
+function ButtonOnFlyoutMenu:getSecEnvScriptFor_ON_CLICK_promoteToGerm()
     if not SEC_ENV_SCRIPT_FOR_ON_CLICK then
         SEC_ENV_SCRIPT_FOR_ON_CLICK =
 [=[
