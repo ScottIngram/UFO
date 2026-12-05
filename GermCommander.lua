@@ -489,7 +489,7 @@ end
 ---@param event string|Event custom UFO metadata describing the instigating event - good for debugging
 function GermCommander:notifyAllGermsWithItemsThatInventoryChanged(event)
     ---@param germ GERM_TYPE
-    self:forEachGermIf(Germ.notifyThatFlyoutUsabilityHasChanged, Germ.hasItemsAndIsActive, event)
+    self:forEachGermIf(Germ.notifyThatFlyoutUsabilityMayHaveChanged, Germ.hasItemsAndIsActive, event)
 end
 
 -- because the above eventually calls a method that does combat-unfriendly stuff,
@@ -504,7 +504,7 @@ GermCommander.handleEventMacrosChanged = Pacifier:wrap(GermCommander.handleEvent
 
 function GermCommander:notifyAllGermsWithSpellsThatKnownSpellsChanged(event)
     ---@param germ GERM_TYPE
-    self:forEachGermIf(Germ.notifyThatFlyoutUsabilityHasChanged, Germ.hasSpellsAndIsActive, event)
+    self:forEachGermIf(Germ.notifyThatFlyoutUsabilityMayHaveChanged, Germ.hasSpellsAndIsActive, event)
 end
 GermCommander.notifyAllGermsWithSpellsThatKnownSpellsChanged = Pacifier:wrap(GermCommander.notifyAllGermsWithSpellsThatKnownSpellsChanged)
 

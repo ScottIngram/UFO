@@ -134,6 +134,10 @@ function FlyoutDef:howManyButtons()
     return #self.btns
 end
 
+function FlyoutDef:getButtonCount()
+    return #self.btns
+end
+
 ---@param callback function if the function returns true, then, that means it did something that requires the caches to be nuked
 function FlyoutDef:forEachBtn(callback)
     local i = Xedni:getFlyoutDef(self.id)
@@ -277,6 +281,10 @@ function FlyoutDef:filterOutUnusable()
     usableFlyoutDef.setAlreadyCoercedMyButtons() -- because the source btns have already been coerced
     self:cacheUsableFlyoutDef(usableFlyoutDef)
     return usableFlyoutDef
+end
+
+function FlyoutDef:getUsableDef()
+    return self:filterOutUnusable()
 end
 
 function FlyoutDef:hasItem(event)

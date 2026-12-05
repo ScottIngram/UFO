@@ -30,6 +30,7 @@ local zebug = Zebug:new(Z_VOLUME_GLOBAL_OVERRIDE or Zebug.INFO)
 ---@field myName string duh
 ---@field mainKeyBindingsKeyNames table<string,boolean> the names of the keys bound to this Germ's action bar button
 ---@field label string human friendly identifier
+---@field renderedButtonCount number how many buttons existed when we last rendered ourselves
 
 ---@type Germ | GERM_INHERITANCE
 Germ = {
@@ -184,6 +185,7 @@ function Germ:render(event)
     self:UpdateArrowRotation() -- VOLATILE if action bar changes direction... and changes when open/closed
     self:renderCooldownsAndCountsAndStatesEtc(event)
     self.flyoutMenu:renderAllBtnCooldownsEtc(event)
+    self.renderedButtonCount = self:getUsableFlyoutDef():getButtonCount()
 end
 
 -- because Bliz APIs are a whiny bitch and won't let me trigger cooldown displays using the normal sEcReT riddled way
@@ -196,6 +198,18 @@ function Germ:trackSpellCooldown(event, spellId)
     end
 end
 
+function Germ:notifyThatFlyoutUsabilityMayHaveChanged(event)
+    local oldButtonCount = self:getUsableFlyoutDef():getButtonCount()
+    self:getFlyoutDef():invalidateCacheOfUsableFlyoutDefOnly(event)
+    local newButtonCount = self:getUsableFlyoutDef():getButtonCount()
+    zebug.info:mark(Mark.HORDE):event(event):owner(self):print("oldButtonCount",oldButtonCount, "newButtonCount",newButtonCount)
+
+    if oldButtonCount ~= newButtonCount then
+        self.primeBtnIndex = nil
+    end
+
+    self:applyConfigFromFlyoutDef(event)
+end
 
 function Germ:notifyOfChangeToFlyoutDef(event)
     self:getFlyoutDef():invalidateCache()
@@ -286,7 +300,7 @@ end
 function Germ:getIcon()
     if not self.flyoutId then return DEFAULT_ICON end
     local flyoutDef = FlyoutDefsDb:get(self.flyoutId)
-    local usableFlyout = flyoutDef:filterOutUnusable()
+    local usableFlyout = self:getUsableFlyoutDef()
     return usableFlyout:getIcon(self.primeBtnIndex) or flyoutDef.fallbackIcon or DEFAULT_ICON
 end
 
@@ -353,6 +367,7 @@ end
 function Germ:clearAndDisable(event)
     if self:isInactive(event) then return end
     zebug.info:event(event):owner(self):print("DISABLE GERM :-(")
+    self.primeBtnIndex = nil
     self:closeFlyout()
     self:hide(event)
     self:clearKeybinding()
@@ -369,6 +384,7 @@ Germ.clearAndDisable = Pacifier:wrap(Germ.clearAndDisable)
 function Germ:changeFlyoutIdAndEnable(flyoutId, event)
     -- seems like if the new flyoutId is the same as a the old one, then, I could skip a lot (all?) of this...
     -- but I vaguely remember that I tried that and something went wrong... but I can't remember why.
+    self.primeBtnIndex = nil
     self.flyoutId = flyoutId
     self:getFlyoutDef() -- I don't think this does anything impactful
     self.flyoutMenu:applyConfigForGerm(self, event)
@@ -490,12 +506,6 @@ end
 
 function Germ:invalidateFlyoutCache()
     self:getFlyoutDef():invalidateCache()
-end
-
-function Germ:notifyThatFlyoutUsabilityHasChanged(event)
-    zebug.info:event(event):owner(self):print("re-configuring...") -- name("refreshFlyoutDefAndApply"):
-    self:getFlyoutDef():invalidateCacheOfUsableFlyoutDefOnly(event)
-    self:applyConfigFromFlyoutDef(event) -- exclude clickers?
 end
 
 -------------------------------------------------------------------------------
