@@ -272,15 +272,13 @@ function Button_Mixin:updateCount(event)
     local count, countStr
     
     if hasItem then
-        local name, _, _, _, _, itemType, _, _, _, _, _, classId, _ = C_Item.GetItemInfo(itemId)
-        zebug.info:event("event"):owner(self):print("name",name, "itemType",itemType, "classId",classId)
-
         local includeBank = false
         local includeCharges = false
         count = C_Item.GetItemCount(itemId, includeBank, includeCharges)
-
-        local isItem = (classId == Enum.ItemClass.Consumable)
-        local minValToShow = isItem and 1 or 2
+        local name, _, _, _, _, itemType, _, _, _, _, _, classId, _ = C_Item.GetItemInfo(itemId)
+        local isConsumable = (classId == Bliz.Enum.ItemClass.Consumable)
+        local minValToShow = isConsumable and 1 or 2
+        
         if count < minValToShow then
             countStr = "" 
         else
@@ -291,30 +289,31 @@ function Button_Mixin:updateCount(event)
         if exists(spellId) then
             zebug.trace:event(event):owner(self):print("spellId",spellId)
             if C_Spell.IsConsumableSpell(spellId) then
+                -- can return secret values
                 count = C_Spell.GetSpellCastCount(spellId)
+                if issecretvalue(count) then
+                    -- eat a dick
+                    self:getCountFrame():SetText(countStr)
+                    return
+                end
             end
         end
     end
 
     if not countStr then
         if count then
-            countStr = toStr(count)
+            local max = self.maxDisplayCount or 9999
+            local tooMany = count > max
+            zebug.trace:event(event):owner(self):print("spellId",spellId, "itemId",itemId, "hasItem",hasItem, "max",self.maxDisplayCount, "count",count, "tooMany",tooMany)
+
+            if tooMany then
+                countStr = ">"..max
+            end
         else
             countStr = ""
         end
     end
-
-    if count then
-        local tooMany = ( count > (self.maxDisplayCount or 9999 ) )
-        zebug.trace:event(event):owner(self):print("itemId",itemId, "hasItem",hasItem, "max",self.maxDisplayCount, "count",count, "tooMany",tooMany)
-
-        local max = self.maxDisplayCount or 9999
-        if count > max then
-            countStr = ">"..max
-        end
-    end
-
-
+    
     self:getCountFrame():SetText(countStr)
 end
 
