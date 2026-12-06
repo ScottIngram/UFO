@@ -57,7 +57,8 @@ function FlyoutMenu:new(germ, event)
     self.GetParent = function() return germ end -- fuck you again, Bliz!
     self.getParent = self.GetParent
 
-    self.isForGerm = true
+    self.btnKids = {}
+    self.isForGerm = true -- the catalog's is pre-gen by the XML
     self:setId(germ:getFlyoutId())
     self:installMyToString()
 
@@ -65,6 +66,7 @@ function FlyoutMenu:new(germ, event)
 
     self:HookScript(Script.ON_SHOW, ScriptHandlers.ON_SHOW)
     self:HookScript(Script.ON_HIDE, ScriptHandlers.ON_HIDE)
+    self:allocateNewBtnKid(1) -- always start with one, just to avoid the weird empty slot
 
     return self
 end
@@ -83,39 +85,17 @@ function FlyoutMenu:close()
     self:Hide() -- does this trigger ON_HIDE ?
 end
 
---[[
-function FlyoutMenu:getLabel()
-    self.label = self:getDef().name
-    return self.label
-end
-]]
-
 function FlyoutMenu:getBtnKids()
-    if self.btnKids then
-        return self.btnKids
-    end
-
-    -- eliminate the non-button UI element "Background" defined in ui.xml
-    -- sometimes (during combat) it's already excluded from GetChildren() so... we have to jump through extra hoops
-    local btnKids = { self:GetChildren() }
-
-    while btnKids[1] and btnKids[1]:GetObjectType() ~= "CheckButton" do
-        zebug.info:owner(self):print("discarding id", btnKids[1]:GetID(), "of",  btnKids[1]:GetObjectType())
-        table.remove(btnKids, 1)
-    end
-
-    self.btnKids = btnKids
-
     return self.btnKids
 end
 
 ---@return number
 function FlyoutMenu:howManyBtnKids()
-    return #(self:getBtnKids())
+    return #(self.btnKids)
 end
 
 function FlyoutMenu:forEachButton(handler, event)
-    for i, button in ipairs(self:getBtnKids()) do
+    for i, button in ipairs(self.btnKids) do
         if button.ufoType == ButtonOnFlyoutMenu.ufoType then
             handler(button,event)
         end
@@ -124,20 +104,20 @@ end
 
 ---@return BOFM_TYPE
 function FlyoutMenu:getBtn1()
-    return self:getBtnKids()[1]
+    return self.btnKids[1]
 end
 
 ---@return BOFM_TYPE
 ---@param i number index of the kid to grab
 function FlyoutMenu:getBtn(i)
     assert(i, "Invalid value for n: nil")
-    return self:getBtnKids()[i]
+    return self.btnKids[i]
 end
 
 ---@return BOFM_TYPE
 ---@param i number index of the kid to grab
 function FlyoutMenu:getBtnOrAllocateNewOne(i)
-    return self:getBtnKids()[i] or self:allocateNewBtnKid(i)
+    return self.btnKids[i] or self:allocateNewBtnKid(i)
 end
 
 ---@return BOFM_TYPE
@@ -504,6 +484,7 @@ end
 function FlyoutMenu:onLoadForCatalog()
     -- initialize fields
     Catalog.flyoutMenu = self
+    self.btnKids = {}
     self.isForCatalog = true
     self.isForGerm = false
     self:SetParent(nil)
