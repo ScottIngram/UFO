@@ -861,11 +861,19 @@ function ScriptHandlers:ON_MOUSE_DOWN(mouseClick)
         else
             zebug.info:owner(self):event(event):name(HK.ON_MOUSE_DOWN):print("not dragging, so, exiting. proxy",UfoProxy)
         end
+        
+        -- can we react to a "long press" ?
+        self.clickStart = time()
+        --C_Timer.After(POLLING_FREQUENCY, amyPoller) -- in case we want to do a thing before mouse_up
+
     end, cursor)
 end
 
-function ScriptHandlers:ON_MOUSE_UP()
+function ScriptHandlers:ON_MOUSE_UP(mouseClick, isInsideMeDuringRelease)
     zebug.info:mCross():owner(self):newEvent(self, HK.ON_MOUSE_UP):run(function(event)
+        zebug.info:owner(self):event("event"):name(HK.ON_MOUSE_UP):print("mouseClick",mouseClick, "isInsideMeDuringRelease",isInsideMeDuringRelease, "button press t0",self.clickStart, "duration",time() - (self.clickStart or 0))
+        self.clickStart = nil
+
         self:OnMouseUp() -- Call Bliz super()
 
         local isDragging = GetCursorInfo()
