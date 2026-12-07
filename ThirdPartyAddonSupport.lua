@@ -34,6 +34,10 @@ local _getterOfBtnParentAsProvidedByAddon
 
 local AddonsSupported = ThirdPartyAddonSupport.addonsSupported
 
+function AddonsSupported:Iconic()
+    Iconic.RegisterPicker(XML_UI.UFO_IconPicker)
+end
+
 function AddonsSupported:Masque()
     doSupportMasque()
 end
