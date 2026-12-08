@@ -234,7 +234,7 @@ function GermCommander:applyConfigForLabels(event)
 end
 
 ---@return GERM_TYPE
-function GermCommander:recallGerm(btnSlotIndex)
+function GermCommander:getGermForSlot(btnSlotIndex)
     return germs[btnSlotIndex]
 end
 
@@ -262,7 +262,7 @@ end
 
 -- useful for debugging
 function GermCommander:getGermByLabel(label)
-    return self:recallGerm(slotsByLabel[label])
+    return self:getGermForSlot(slotsByLabel[label])
 end
 
 -- Responds to event: ACTIONBAR_SLOT_CHANGED
@@ -281,7 +281,7 @@ function GermCommander:addOrRemoveSomeUfoDueToAnActionBarSlotChangedEvent(btnSlo
     end
 
     local savedFlyoutIdForSlot = Spec:getUfoFlyoutIdForSlot(btnSlotIndex)
-    local germInSlot = self:recallGerm(btnSlotIndex)
+    local germInSlot = self:getGermForSlot(btnSlotIndex)
     zebug.info:event(event):owner(btnInSlot):print("analyzing change to btnSlotIndex",btnSlotIndex, "config for slot", savedFlyoutIdForSlot, "existing germ", germInSlot)
 
     if btnInSlot:isEmpty() or btnInSlot:isUfoPlaceholder(event) then
@@ -372,7 +372,7 @@ function GermCommander:eraseUfoFrom(btn, germ, event)
         --print("simple btnSlotIndex ---->",btnSlotIndex)
     end
 
-    germ = germ or self:recallGerm(btnSlotIndex)
+    germ = germ or self:getGermForSlot(btnSlotIndex)
     self:forgetPlacement(btnSlotIndex, event)
     if germ then
         germ:clearAndDisable(event)
@@ -442,7 +442,7 @@ function GermCommander:putUfoOntoActionBar(btnSlotIndex, flyoutId, event)
         Cursor:clear(event)
     end
 
-    local germ = self:recallGerm(btnSlotIndex)
+    local germ = self:getGermForSlot(btnSlotIndex)
     if not germ then
         germ = Germ:new(flyoutId, btnSlotIndex, event) -- this is expected to do everything required for a fully functioning germ
         self:saveGerm(germ)

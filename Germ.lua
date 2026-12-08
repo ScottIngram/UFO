@@ -121,7 +121,6 @@ function Germ:new(flyoutId, btnSlotIndex, event)
 
     _G[myName] = self -- so that keybindings can reference it
     parentBtn.germ = self
-    self.isNew = true -- a flag to silence messages during 1st time creation
 
     -- one-time only initialization --
     self.myName       = myName -- who
@@ -169,8 +168,6 @@ function Germ:new(flyoutId, btnSlotIndex, event)
     -- Blizz things
     ButtonStateBehaviorMixin.OnLoad(self)
     self:render(event)
-
-    self.isNew = false
     
     self:doMasque()
 
@@ -374,6 +371,7 @@ function Germ:clearAndDisable(event)
     self:setVisibilityDriver(nil) -- must be restored if Germ comes back -- TODO: move into registerForBlizUiActions() ?
     self:unregisterForBlizUiActions()
     self:invalidateFlyoutCache() -- provides a workaround for when the API lies to isUsable() -- drag & drop a germ to re-init
+    self:clearDoneSaid()
     self:Disable() -- replaces all (well, most) of the above?
     self.flyoutId = nil
     self.label = nil
@@ -523,6 +521,10 @@ function Germ:doneSaid(key)
     return result
 end
 
+function Germ:clearDoneSaid()
+    self.DONE_SAID = nil
+end
+
 function Germ:fullModifiedKeyName(key, ...)
     if select("#", ...) == 0 then return key end -- nothing in "..." means no modifiers means no work to do.
     local fullKey = strjoin("-", ...) .. "-" .. strupper(key)
@@ -586,7 +588,7 @@ function Germ:addModifiersToKeyNameAndBind(unmodifiedKeyName, mouseClick, --[[mo
         if otherGerm then
             -- never steal a "main binding" from another germ
             zebug.info:owner(self):print("KEY",keyName, "Will not add extra binding for this key because existing UFO", otherGerm, "is already bound to it.")
-            if not self.isNew then
+            if Ufo.hasShitCalmedTheFuckDown and not self:doneSaid("different UFO") then
                 msgUser(self:forUser(), "with keybinding", unmodifiedKeyName, "will not bind", keyName, "because that one is already bound to", otherGerm:forUser())
             end
             isOkForExtra = false
@@ -612,8 +614,7 @@ function Germ:addModifiersToKeyNameAndBind(unmodifiedKeyName, mouseClick, --[[mo
                     isOkForExtra = targetBtn:isEmpty()
                     if not isOkForExtra then
                         zebug.info:owner(self):print("KEY", keyName, "Will not add extra binding for this key because it conflicts with", targetBtn)
-                        --if not self:doneSaid(keyName) then
-                        if not self.isNew then
+                        if Ufo.hasShitCalmedTheFuckDown and not self:doneSaid("binding conflict") then
                             msgUser(self:forUser(), "with keybinding", unmodifiedKeyName, "will not bind", keyName, "because that one is already bound to", targetBtn:forUser())
                         end
                         --end
